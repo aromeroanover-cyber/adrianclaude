@@ -507,6 +507,44 @@ body.login .loginwrap .panel,body.login .loginwrap form{backdrop-filter:blur(14p
 body.login .logincopy{padding-top:60px}
 
 </style>
+<style id="rl-v33">
+/* v3.3 · imágenes 3D, barra lateral en escritorio y dado flotante */
+.i3d{display:block;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.sportbar button b::before{content:none!important;display:none!important}
+.sportbar button .sp3d{width:46px;height:46px;flex:0 0 46px;filter:drop-shadow(0 6px 12px color-mix(in srgb,var(--sc) 60%,transparent));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.sportbar button:hover .sp3d{transform:rotate(-20deg) scale(1.18)}
+.sportbar button:active .sp3d{transform:scale(.85) rotate(30deg)}
+.sportbar button[aria-pressed="true"] .sp3d{animation:rl3dFloat 2.6s ease-in-out infinite}
+@keyframes rl3dFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(14deg)}}
+.hero{position:relative}
+.hero .hero3d{position:absolute;z-index:2;right:2%;top:-6px;width:clamp(84px,14vw,150px);height:auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45));animation:rl3dFloat 3.2s ease-in-out infinite}
+.step .art{display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.step .art .step3d{width:auto;height:92%;max-width:92%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.step:hover .art .step3d{transform:translateY(-6px) rotate(-6deg) scale(1.08)}
+.rl-orbit .ball b{background:none!important;box-shadow:none!important;border:0!important}
+.rl-orbit .ball .i3d{width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.rld-scene[data-act]{cursor:pointer}
+.rld-scene[data-act]:active{transform:scale(.94)}
+.rl-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:18px;border:2px solid rgba(255,201,60,.6);background:linear-gradient(135deg,#2a1d5c,#140d33);color:#fff;font:800 15px/1 var(--display,system-ui);letter-spacing:.03em;text-transform:uppercase;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),0 0 0 4px rgba(255,201,60,.12);cursor:pointer;transition:transform .2s}
+.rl-fab:hover{transform:translateY(-3px) scale(1.04)}
+.rl-fab:active{transform:scale(.95)}
+.rl-fab .d{font-size:26px;display:inline-block;animation:rlWobble 3s ease-in-out infinite}
+@keyframes rlWobble{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-20deg)}90%{transform:rotate(18deg)}95%{transform:rotate(-8deg)}}
+body.login .rl-fab,body.login .rl-side{display:none}
+.rl-ver{opacity:.55;font-size:11px;text-align:center;padding:18px 0 90px}
+@media (min-width:1100px){
+ .rl-side{position:fixed;left:0;top:0;bottom:0;width:200px;z-index:25;padding:16px 12px;background:rgba(10,15,34,.92);border-right:2px solid color-mix(in srgb,var(--sc,#FFC93C) 45%,rgba(255,255,255,.08));overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+ .rl-side .rl-side-t{font:800 12px/1 var(--display,system-ui);letter-spacing:.14em;text-transform:uppercase;opacity:.7;padding:4px 6px}
+ .rl-side .sportbar{display:flex!important;flex-direction:column;gap:10px;padding:0}
+ .rl-side .sportbar button{flex-direction:column!important;align-items:center;text-align:center;padding:14px 10px!important;width:100%}
+ .rl-side .sportbar button .sp3d{width:72px;height:72px;flex-basis:72px}
+ .rl-side .sportbar small{display:block!important;max-width:100%}
+ body.rl-hasside header.top,body.rl-hasside main{margin-left:200px}
+ html[data-skin="atalaya"] .rl-side{background:rgba(4,19,13,.94)}
+}
+@media (max-width:640px){.sportbar button .sp3d{width:30px;height:30px;flex-basis:30px}.rl-fab{padding:12px}.rl-fab .t{display:none}}
+@media (prefers-reduced-motion:reduce){.sportbar button .sp3d,.hero .hero3d,.rl-fab .d{animation:none!important}}
+</style>
 </head><body>
 
 <header class="top"><div class="wrap">
@@ -845,7 +883,10 @@ function stadiumSVG(opt){opt=opt||{};const R=rng(opt.seed||7);let crowd="";
 function trophySVG(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')"><defs><linearGradient id="tro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".5" stop-color="#E2B33C"/><stop offset="1" stop-color="#8F6410"/></linearGradient></defs>'+
  '<path d="M-22 -60H22V-44C22 -28 12 -18 0 -16-12 -18-22 -28-22 -44Z" fill="url(#tro)"/><path d="M-22 -54H-32Q-34 -36-16 -32M22 -54H32Q34 -36 16 -32" stroke="url(#tro)" stroke-width="4" fill="none"/>'+
  '<rect x="-4" y="-16" width="8" height="10" fill="url(#tro)"/><rect x="-15" y="-6" width="30" height="8" rx="2" fill="url(#tro)"/><rect x="-19" y="2" width="38" height="8" rx="2" fill="#1A2147"/><path d="M0 -52l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff" opacity=".85"/></g>'}
-function stepArt(i){const bg='<defs><radialGradient id="sg'+i+'" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="'+["#3B2A9A","#0E5E4A","#7A1838","#0F4C7A"][i]+'"/><stop offset="1" stop-color="#070B18"/></radialGradient><radialGradient id="ballglow"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".8"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient><linearGradient id="trail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC93C" stop-opacity="0"/><stop offset="1" stop-color="#FFC93C" stop-opacity=".9"/></linearGradient></defs><rect width="240" height="150" fill="url(#sg'+i+')"/>'+
+const APP_VERSION="3.3 · 01-12-2026";window.APP_VERSION=APP_VERSION;const IMG3D={football:"https://d8j0ntlcm91z4.cloudfront.net/user_3MNnOACmAfBDY3Z0WHacYR57ykq/hf_20261201_132047_6c3650b2-4ce6-4e38-8bdf-2988d80633b7.png",basketball:"https://d8j0ntlcm91z4.cloudfront.net/user_3MNnOACmAfBDY3Z0WHacYR57ykq/hf_20261201_132044_e9ff20c9-6e10-4bc8-9c84-cbc85f3fc244.png",volleyball:"https://d8j0ntlcm91z4.cloudfront.net/user_3MNnOACmAfBDY3Z0WHacYR57ykq/hf_20261201_132040_f1f8455a-ccde-4c9a-bef5-407ad6234f96.png",colpbol:"https://d8j0ntlcm91z4.cloudfront.net/user_3MNnOACmAfBDY3Z0WHacYR57ykq/hf_20261201_132042_48930c39-e621-4733-8549-2d5e8cd8dd85.png",crest:"https://d8j0ntlcm91z4.cloudfront.net/user_3MNnOACmAfBDY3Z0WHacYR57ykq/hf_20261201_132048_6a2ae96f-be6b-4203-9de1-20573c9cc206.png",cards:"https://d8j0ntlcm91z4.cloudfront.net/user_3MNnOACmAfBDY3Z0WHacYR57ykq/hf_20261201_132040_f2954dc1-1a41-4ddd-b40b-0e089e04f051.png",whistle:"https://d8j0ntlcm91z4.cloudfront.net/user_3MNnOACmAfBDY3Z0WHacYR57ykq/hf_20261201_132044_b8c05fec-ba76-4a17-b23c-ac3f9e68fc3b.png",podium:"https://d8j0ntlcm91z4.cloudfront.net/user_3MNnOACmAfBDY3Z0WHacYR57ykq/hf_20261201_132039_1270757f-d050-4cd3-b50f-f2644898354e.png"};
+function img3d(k,cls){return IMG3D[k]?'<img class="i3d '+(cls||"")+'" src="'+IMG3D[k]+'" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.style.visibility=\'hidden\'">':""}
+function stepArt(i){return img3d(["crest","cards","whistle","podium"][i],"step3d")}
+function stepArtOld(i){const bg='<defs><radialGradient id="sg'+i+'" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="'+["#3B2A9A","#0E5E4A","#7A1838","#0F4C7A"][i]+'"/><stop offset="1" stop-color="#070B18"/></radialGradient><radialGradient id="ballglow"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".8"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient><linearGradient id="trail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC93C" stop-opacity="0"/><stop offset="1" stop-color="#FFC93C" stop-opacity=".9"/></linearGradient></defs><rect width="240" height="150" fill="url(#sg'+i+')"/>'+
  '<path d="M0 118Q120 104 240 118V150H0Z" fill="#0A3F2B"/><path d="M0 118Q120 104 240 118" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none"/>';
  const sc=[
   bg+'<g transform="rotate(-6 92 70)"><rect x="34" y="20" width="118" height="86" rx="10" fill="#121A3A" stroke="#3B4C8C" stroke-width="2"/><rect x="44" y="30" width="60" height="8" rx="4" fill="#FFC93C"/>'+[0,1,2,3].map(k=>'<rect x="44" y="'+(46+k*13)+'" width="34" height="9" rx="3" fill="#26315A"/><rect x="84" y="'+(46+k*13)+'" width="10" height="9" rx="2" fill="'+["#4C8DFF","#22C77A","#FF5468","#B07CFF"][k]+'"/><path d="M96 '+(50+k*13)+'H112V'+(k%2?44+k*13-6:56+k*13)+'" stroke="#3B4C8C" fill="none"/>').join("")+'<rect x="114" y="62" width="30" height="10" rx="3" fill="#FFC93C" opacity=".8"/></g>'+trophySVG(190,104,1.05)+'<circle cx="190" cy="60" r="40" fill="#FFC93C" opacity=".12"/>',
@@ -1107,7 +1148,7 @@ function renderHeader(){
  document.getElementById("langSeg").innerHTML=["es","en"].map(l=>'<button data-act="lang" data-v="'+l+'" aria-pressed="'+(S.lang===l)+'">'+l.toUpperCase()+'</button>').join("");
  const pend=S.teams.filter(x=>x.status==="pending").length+S.cards.filter(x=>x.status==="pending").length;
  document.getElementById("sportBar").innerHTML=Object.keys(SPORTS).map(k=>{const ts=S.tournaments.filter(x=>sportOf(x)===k);const a=curSport()===k;const cur=a?tour():ts[0];
-  return '<button role="tab" data-act="sport" data-v="'+k+'" aria-pressed="'+a+'" aria-selected="'+a+'" style="--sc:'+SCOL[k]+'">'+icon(SPORTS[k].icon)+'<span><b>'+L(SPORTS[k].name)+'</b><small>'+(cur?esc(cur.name):t("noTShort"))+'</small></span></button>'}).join("");
+  return '<button role="tab" data-act="sport" data-v="'+k+'" aria-pressed="'+a+'" aria-selected="'+a+'" style="--sc:'+SCOL[k]+'">'+img3d(k,"sp3d")+'<span><b>'+L(SPORTS[k].name)+'</b><small>'+(cur?esc(cur.name):t("noTShort"))+'</small></span></button>'}).join("");
  document.body.dataset.sport=curSport();
  const tabs=[["home","crown"],["teams","team"],["tournament","star"],["cards","bolt"],["live","clock"],["stats","chart"],["fair","shield"]];
  document.getElementById("tabs").innerHTML=tabs.map(([k,i])=>'<button data-act="view" data-v="'+k+'" aria-current="'+(S.view===k?"page":"false")+'">'+icon(i).replace('<svg','<svg width="16" height="16"')+t(k)+(k==="home"&&pend&&S.role==="teacher"?'<span class="dot">'+pend+'</span>':'')+(k==="live"&&S.live?'<span class="dot" style="background:var(--ok)">●</span>':'')+'</button>').join("");
@@ -1120,7 +1161,7 @@ function vHome(){const tr=tour();const st=tr?standings(tr):[];const done=tr?tr.m
  const byType={};TYPES.forEach(k=>byType[k]=0);used.forEach(id=>{const c=card(id);if(c)byType[c.type]++});const mx=Math.max(1,...Object.values(byType));
  const pt=S.teams.filter(x=>x.status==="pending"),pc=S.cards.filter(x=>x.status==="pending"&&cardSport(x)===curSport());
  let h='<div class="stack">';
- h+='<section class="hero">'+stadiumSVG({seed:3,players:false,floor:{basketball:"wood",volleyball:"vball",colpbol:"colp"}[curSport()]}).replace('class="scene"','class="scene herobg"')+''+courtSVG(curSport())+'<div class="stack" style="gap:14px"><span class="eyebrow" style="color:'+SCOL[curSport()]+'">'+icon(SPORTS[curSport()].icon).replace('<svg','<svg width="16" height="16" style="vertical-align:-3px;margin-right:4px"')+L(SPORTS[curSport()].name)+' · '+(tr?esc(tr.name):t("noTShort"))+'</span><h1>'+t("heroTitle").replace(/(\S+)$/,'<em>$1</em>')+'</h1><p class="muted" style="max-width:60ch">'+t("heroText")+'</p>'+
+ h+='<section class="hero">'+courtSVG(curSport())+img3d(curSport(),"hero3d")+'<div class="stack" style="gap:14px"><span class="eyebrow" style="color:'+SCOL[curSport()]+'">'+icon(SPORTS[curSport()].icon).replace('<svg','<svg width="16" height="16" style="vertical-align:-3px;margin-right:4px"')+L(SPORTS[curSport()].name)+' · '+(tr?esc(tr.name):t("noTShort"))+'</span><h1>'+t("heroTitle").replace(/(\S+)$/,'<em>$1</em>')+'</h1><p class="muted" style="max-width:60ch">'+t("heroText")+'</p>'+
   '<div class="row">'+(!tr&&staff()?'<button class="btn primary" data-act="view" data-v="tournament">'+t("createSportT").replace("{s}",L(SPORTS[curSport()].name).toLowerCase())+'</button>':'')+(next&&staff()?'<button class="btn primary" data-act="play" data-v="'+next.id+'">'+icon("clock").replace('<svg','<svg width="18" height="18"')+t("nextMatch")+'</button>':'')+'<button class="btn" data-act="view" data-v="cards">'+t("deck")+'</button></div></div>'+
   '<div class="heroart fan">'+({football:["c1","c4","c2"],volleyball:["v1","v5","v2"],basketball:["b1","b4","b7"],colpbol:["k1","k2","k7"]}[curSport()]||["c1","c4","c2"]).map(id=>card(id)).filter(Boolean).map(c=>cardHTML(c)).join("")+'</div></section>';
  h+='<div class="kpis"><div class="kpi" style="--kc:var(--cyan)"><b>'+S.teams.filter(x=>x.status==="approved").length+'</b><span>'+t("kTeams")+'</span></div><div class="kpi" style="--kc:var(--gold)"><b>'+done.length+'</b><span>'+t("kMatches")+'</span></div><div class="kpi" style="--kc:var(--violet)"><b>'+used.length+'</b><span>'+t("kCards")+'</span></div><div class="kpi" style="--kc:var(--ok)"><b>'+(fpAll.length?(fpAll.reduce((a,b)=>a+b,0)/fpAll.length).toFixed(1):"–")+'</b><span>'+t("kFair")+'</span></div></div>';
@@ -1332,17 +1373,17 @@ const D_PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}
 let diceSpins=0,diceRolling=false,diceDraft=null;
 function dieHTML(){let h="";for(let n=1;n<=6;n++){let p="";for(let i=0;i<9;i++)if(D_PIPS[n].includes(i))p+='<span class="rld-pip" style="grid-area:'+(Math.floor(i/3)+1)+'/'+(i%3+1)+'"></span>';h+='<div class="rld-face rld-f'+n+'" style="transform:'+D_FACE[n]+' translateZ(75px)">'+p+'</div>'}return h}
 function diceResultHTML(d){if(!d)return "";const who=sd=>{const tm=team(sideTeam(sd));return '<div><b>'+esc(tm.name)+'</b>: '+esc(d.picks[sd].join(", "))+(d.n===1?' → '+esc(d.picks2[sd].join(", ")):'')+'</div>'};
- return '<div class="rld-num">'+d.n+'<small>'+esc(t("dicePer"))+' '+d.n+' · '+esc(t("dicePerTeam"))+'</small></div><div class="rld-comp">'+(d.n===1?t("diceRelay"):t("diceEach")+': <b>'+esc(diceTxt(d))+'</b>'+(d.extra?'<br><span class="muted" style="font-size:14px">'+t("diceExtra")+': '+(d.extra==="f"?t("girl"):t("boy"))+'</span>':''))+'</div><div class="rld-teams">'+who("a")+who("b")+'</div>'}
-function openDice(){closeDice();const L2=S.live;if(!L2||!staff())return;diceDraft=L2.dice?JSON.parse(JSON.stringify(L2.dice)):null;const ov=document.createElement("div");ov.className="rld-ov";ov.id="rldOv";
+ return '<div class="rld-num">'+d.n+'<small>'+esc(t("dicePer"))+' '+d.n+' · '+esc(t("dicePerTeam"))+'</small></div><div class="rld-comp">'+(d.n===1?t("diceRelay"):t("diceEach")+': <b>'+esc(diceTxt(d))+'</b>'+(d.extra?'<br><span class="muted" style="font-size:14px">'+t("diceExtra")+': '+(d.extra==="f"?t("girl"):t("boy"))+'</span>':''))+'</div>'+(d.picks?'<div class="rld-teams">'+who("a")+who("b")+'</div>':'')}
+function openDice(){closeDice();const L2=S.live;const free=!L2||!staff();if(free)diceDraft=null;else diceDraft=L2.dice?JSON.parse(JSON.stringify(L2.dice)):null;const ov=document.createElement("div");ov.className="rld-ov";ov.id="rldOv";
  ov.innerHTML='<div class="rld-box" role="dialog" aria-modal="true" aria-label="'+esc(t("diceTitle"))+'"><span class="eyebrow">'+t("diceLast")+'</span><h3>'+t("diceTitle")+'</h3><p class="muted" style="font-size:14px">'+t("diceSub")+'</p>'+
  '<div class="seg"><button type="button" data-act="diceMode" data-v="1" aria-pressed="'+(S.diceMin!==2)+'">'+t("dice16")+'</button><button type="button" data-act="diceMode" data-v="2" aria-pressed="'+(S.diceMin===2)+'">'+t("dice26")+'</button></div>'+
- '<div class="rld-scene"><div class="rld-cube" id="rldCube">'+dieHTML()+'</div></div><div id="rldRes" style="display:flex;flex-direction:column;gap:10px;align-items:center">'+diceResultHTML(diceDraft)+'</div>'+
- '<div class="rld-actions"><button type="button" class="btn primary" data-act="diceRoll">'+DIE_ICON.replace('width="20" height="20"','width="16" height="16"')+'<span>'+(diceDraft?t("diceReroll"):t("diceRoll"))+'</span></button><button type="button" class="btn ok" data-act="diceApply"'+(diceDraft?'':' hidden')+'>'+t("diceApply")+'</button><button type="button" class="btn" data-act="diceClose">'+t("diceClose")+'</button></div></div>';
+ '<div class="rld-scene" data-act="diceRoll" title="Toca para tirar"><div class="rld-cube" id="rldCube">'+dieHTML()+'</div></div><div id="rldRes" style="display:flex;flex-direction:column;gap:10px;align-items:center">'+diceResultHTML(diceDraft)+'</div>'+
+ '<div class="rld-actions"><button type="button" class="btn primary" data-act="diceRoll">'+DIE_ICON.replace('width="20" height="20"','width="16" height="16"')+'<span>'+(diceDraft?t("diceReroll"):t("diceRoll"))+'</span></button><button type="button" class="btn ok" data-act="diceApply"'+(diceDraft&&!free?'':' hidden')+'>'+t("diceApply")+'</button><button type="button" class="btn" data-act="diceClose">'+t("diceClose")+'</button></div></div>';
  document.body.appendChild(ov);if(diceDraft){const s=D_SHOW[diceDraft.n];document.getElementById("rldCube").style.transform="rotateX("+s[0]+"deg) rotateY("+s[1]+"deg)"}const rb=ov.querySelector('[data-act="diceRoll"]');if(rb)rb.focus()}
 function closeDice(){const o=document.getElementById("rldOv");if(o)o.remove()}
-function rollDice(){if(diceRolling||!S.live)return;diceRolling=true;const min=S.diceMin===2?2:1;const n=min+Math.floor(Math.random()*(7-min));diceSpins+=2;const s=D_SHOW[n];const cube=document.getElementById("rldCube");if(cube)cube.style.transform="rotateX("+(s[0]+360*diceSpins)+"deg) rotateY("+(s[1]+360*diceSpins)+"deg)";
+function rollDice(){if(diceRolling||!document.getElementById("rldCube"))return;diceRolling=true;const min=S.diceMin===2?2:1;const n=min+Math.floor(Math.random()*(7-min));diceSpins+=2;const s=D_SHOW[n];const cube=document.getElementById("rldCube");if(cube)cube.style.transform="rotateX("+(s[0]+360*diceSpins)+"deg) rotateY("+(s[1]+360*diceSpins)+"deg)";
  const res=document.getElementById("rldRes");if(res)res.innerHTML='<div class="rld-comp">'+t("diceRolling")+'</div>';beep(300,60);
- const done=()=>{const d=diceComp(n);dicePicks(d);diceDraft=d;const r=document.getElementById("rldRes");if(r)r.innerHTML=diceResultHTML(d);const ap=document.querySelector('[data-act="diceApply"]');if(ap)ap.hidden=false;const rb=document.querySelector('[data-act="diceRoll"] span');if(rb)rb.textContent=t("diceReroll");beep(1046,200);diceRolling=false};
+ const done=()=>{const d=diceComp(n);if(S.live&&staff())dicePicks(d);diceDraft=d;const r=document.getElementById("rldRes");if(r)r.innerHTML=diceResultHTML(d);const ap=document.querySelector('[data-act="diceApply"]');if(ap&&S.live&&staff())ap.hidden=false;const rb=document.querySelector('[data-act="diceRoll"] span');if(rb)rb.textContent=t("diceReroll");beep(1046,200);diceRolling=false};
  (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)?done():setTimeout(done,1250)}
 function applyDice(){const L2=S.live;if(!L2||!diceDraft)return;const tr=tour();L2.dice=diceDraft;L2.diceActive=true;L2.dicePrompted=true;
  L2.on=(diceDraft.n===1&&L2.half===+tr.halves&&L2.left<=30)?{a:diceDraft.picks2.a.slice(),b:diceDraft.picks2.b.slice()}:{a:diceDraft.picks.a.slice(),b:diceDraft.picks.b.slice()};
@@ -1375,7 +1416,7 @@ function renderLogin(){document.body.classList.add("login");document.documentEle
   else if(!loginProvider)form='<div class="stack" style="gap:10px"><button type="button" class="btn big gbtn" data-act="provider" data-v="google">'+icon("google").replace('<svg','<svg width="20" height="20"')+t("withGoogle")+'</button><button type="button" class="btn big" data-act="provider" data-v="email">'+icon("mail").replace('<svg','<svg width="18" height="18"')+t("withEmail")+'</button><p class="muted" style="font-size:12px">'+t("teacherOnlyNote")+'</p></div>';
   else form='<div class="stack" style="gap:12px"><span class="pill">'+(loginProvider==="google"?icon("google").replace('<svg','<svg width="14" height="14"')+" Google":icon("mail").replace('<svg','<svg width="14" height="14"')+" "+t("email"))+'</span><label class="f">'+t("yourName")+'<input type="text" id="lgName" maxlength="30" autocomplete="name"></label><label class="f">'+(loginProvider==="google"?t("googleAccount"):t("email"))+'<input type="email" id="lgEmail" maxlength="80" autocomplete="email" placeholder="nombre@colegio.es"></label><label class="f">'+t("createPin")+'<input type="password" inputmode="numeric" id="lgNewPin" maxlength="6" autocomplete="new-password"></label><button class="btn primary big" type="submit">'+t("createTeacher")+'</button><p class="muted" style="font-size:12px">'+t("protoAuth")+'</p></div>';
  }else form='<div class="stack" style="gap:12px"><label class="f">'+t("classCode")+'<input type="text" id="lgCode" maxlength="7" placeholder="RL-XXXX" value="'+esc(window.RL_JOIN||"")+'" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700" autocomplete="off"></label><label class="f">'+t("yourAlias")+'<input type="text" id="lgAlias" maxlength="20" autocomplete="off"></label><button class="btn primary big" type="submit">'+t("enterStudent")+'</button><p class="muted" style="font-size:12px">'+t("privacy")+'</p></div>';
- document.getElementById("app").innerHTML='<div class="loginwrap"><div class="loginart">'+stadiumSVG({seed:11})+'<div class="logincopy"><span class="eyebrow">'+t("tagline")+'</span><h1>Royal <em>League</em></h1><p>'+t("loginPitch")+'</p></div></div>'+
+ document.getElementById("app").innerHTML='<div class="loginwrap"><div class="loginart">'+'<div class="logincopy"><span class="eyebrow">'+t("tagline")+'</span><h1>Royal <em>League</em></h1><p>'+t("loginPitch")+'</p></div></div>'+
   '<form class="panel stack loginbox" id="loginForm" autocomplete="on"><div class="row" style="justify-content:space-between"><div class="row" style="gap:10px">'+crestSVG({shape:"shield",c1:SKIN_ON()?"#0F2B1F":"#1B2440",c2:SKIN_ON()?"#1F9D63":"#8B5CFF",pattern:"rays",symbol:"crown",metal:"gold",frame:"stars"},"RL",40)+'<h2>'+t("signIn")+'</h2></div><div class="seg">'+["es","en"].map(l=>'<button type="button" data-act="lang" data-v="'+l+'" aria-pressed="'+(S.lang===l)+'">'+l.toUpperCase()+'</button>').join("")+'</div></div>'+
   (fullAccess()?'<div class="seg wide">'+[["teacher","teacher"],["student","student"]].map(([k,l])=>'<button type="button" data-act="loginTab" data-v="'+k+'" aria-pressed="'+(loginTab===k)+'">'+t(k==="teacher"?"iamTeacher":"iamStudent")+'</button>').join("")+'</div>'+form:'<p class="muted">'+t("demoOnlyIntro")+'</p>')+'</form></div>';
  document.getElementById("brand").innerHTML="";document.getElementById("roleSeg").innerHTML="";document.getElementById("langSeg").innerHTML="";document.getElementById("tabs").innerHTML=""}
@@ -1627,12 +1668,12 @@ document.addEventListener("click",async e=>{const el=e.target.closest("[data-act
  if(a==="csvCopy"){csvCopy(v);return}
  if(a==="saveDraft"){const c=draftCard;const ty=document.getElementById("dcType"),du=document.getElementById("dcDur");if(ty)c.type=ty.value;if(du)c.dur=Math.max(0,Math.min(600,parseInt(du.value,10)||0));delete c._note;
   c.id="u"+uid();c.sport=curSport();c.status=(S.role==="teacher"||DEMO)?"approved":"pending";c.author=S.role==="teacher"?t("teacher"):((S.auth.session&&S.auth.session.alias)||t("student"));S.cards.push(c);if(cloudMode==="student")cloudSubmit("card",c);draftCard=null;toast(S.role==="teacher"?t("saved"):t("sentForApproval"));render();return}
- if(!S.live)return;
  if(a==="dice"){openDice();return}
  if(a==="diceRoll"){rollDice();return}
  if(a==="diceApply"){applyDice();return}
  if(a==="diceClose"){closeDice();return}
  if(a==="diceMode"){S.diceMin=v==="2"?2:1;save();document.querySelectorAll('[data-act="diceMode"]').forEach(b=>b.setAttribute("aria-pressed",String(b===el)));return}
+ if(!S.live)return;
  if(a==="lineup"){if(!staff())return;const tm=team(sideTeam(v));const p=tm.players[+el.dataset.i];const on=S.live.on[v]||(S.live.on[v]=[]);const ix=on.indexOf(p);if(ix>=0)on.splice(ix,1);else on.push(p);render();return}
  if(a==="autoRot"){if(!staff())return;const tm=team(sideTeam(v));const tr=tour();const L2=S.live;if(L2.diceActive&&L2.dice){const d=L2.dice;const s=L2.secs[v]||{};L2.on[v]=d.n===1?pickMix(tm,s,L2.left<=30?0:1,L2.left<=30?1:0):pickMix(tm,s,d.ch,d.co)}else L2.on[v]=pickLineup(tm,L2.secs[v]||{},+tr.onField,+tr.mixedMin);logE(t("autoRot")+" · "+tm.name);render();return}
  if(a==="toggleClock"){setRunning(!S.live.running);beep(S.live.running?760:380,150);render();return}
@@ -1712,7 +1753,7 @@ if(!DEMO)cloudInit();
     v.addEventListener("canplay",function(){v.classList.add("ready");var p=v.play();if(p&&p.catch)p.catch(function(){})});
     art.insertBefore(v,art.firstChild);
     var o=document.createElement("div");o.className="rl-orbit";o.setAttribute("aria-hidden","true");
-    o.innerHTML='<div class="ring">'+SP.map(function(s,i){return '<div class="ball" style="--a:'+(i*90)+'deg;--c:'+s[1]+'"><b><i>'+s[2]+'</i></b></div>'}).join("")+'</div>';
+    o.innerHTML='<div class="ring">'+SP.map(function(s,i){return '<div class="ball" style="--a:'+(i*90)+'deg;--c:'+s[1]+'"><b><img class="i3d" src="'+(typeof IMG3D!=="undefined"&&IMG3D[s[0]]||"")+'" alt="" draggable="false"></b></div>'}).join("")+'</div>';
     art.appendChild(o);
     if(typeof window.RL_cardHTML==="function"&&!art.querySelector(".rl-fan")){var f=document.createElement("div");f.className="rl-fan";f.setAttribute("aria-hidden","true");
       try{f.innerHTML=RLCARDS.map(function(c,i){return '<div class="rl-card" style="--i:'+i+'">'+window.RL_cardHTML(c)+'</div>'}).join("")}catch(e){f.innerHTML=""}
@@ -1733,5 +1774,20 @@ if(!DEMO)cloudInit();
   document.addEventListener("DOMContentLoaded",enhance);setTimeout(enhance,50);
 })();
 
+</script>
+<script>
+/* v3.3 · barra lateral de deportes (escritorio) y botón de dado */
+(function(){
+  var mq=window.matchMedia?matchMedia("(min-width:1100px)"):null;
+  function place(){var bar=document.getElementById("sportBar");if(!bar)return;var side=document.querySelector(".rl-side");
+    if(mq&&mq.matches){if(!side){side=document.createElement("aside");side.className="rl-side";side.setAttribute("aria-label","Deportes");side.innerHTML='<div class="rl-side-t">Deportes</div>';document.body.appendChild(side)}
+      if(bar.parentNode!==side)side.appendChild(bar);document.body.classList.add("rl-hasside")}
+    else{var tabs=document.getElementById("tabs");if(tabs&&bar.parentNode!==tabs.parentNode)tabs.parentNode.insertBefore(bar,tabs);document.body.classList.remove("rl-hasside")}}
+  function fab(){if(document.querySelector(".rl-fab"))return;var b=document.createElement("button");b.type="button";b.className="rl-fab";b.dataset.act="dice";b.setAttribute("aria-label","Tirar el dado del último minuto");b.innerHTML='<span class="d" aria-hidden="true">🎲</span><span class="t">Dado</span>';document.body.appendChild(b);
+    var v=document.createElement("div");v.className="rl-ver";v.textContent="Royal League v"+(typeof APP_VERSION!=="undefined"?APP_VERSION:"");var m=document.querySelector("main");if(m)m.appendChild(v)}
+  function init(){place();fab()}
+  if(mq){if(mq.addEventListener)mq.addEventListener("change",place);else if(mq.addListener)mq.addListener(place)}
+  if(document.readyState!=="loading")init();else document.addEventListener("DOMContentLoaded",init);
+})();
 </script>
 </body></html>

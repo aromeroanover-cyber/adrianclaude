@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /free/thanks/
+Sitemap: https://franktakesit.com/sitemap.xml

@@ -400,7 +400,7 @@ window.RL_CLOUD=window.RL_CLOUD||{url:"",key:""};
 <script>
 (function(){
 "use strict";
-const APP_VERSION="3.0 · 26-11-2026";
+const APP_VERSION="3.1 · 01-12-2026";
 const IS_LIVE=/(^|\.)royal-league-escolar\.netlify\.app$/.test(location.hostname);
 document.documentElement.dataset.skin="atalaya";
 /* ---------------- i18n ---------------- */
@@ -471,7 +471,7 @@ girl:"chica",girls:"chicas",boy:"chico",boys:"chicos",sexHint:"Marca chica o chi
 lineup:"En pista",lineupOk:"Alineación correcta",needOn:"Deben estar {n} en pista",needF:"falta(n) {n} chica(s)",needM:"falta(n) {n} chico(s)",autoRot:"Rotar (menos minutos)",
 dice:"Dado",diceTitle:"Dado del último minuto",diceSub:"El número que salga es cuántos juegan por equipo este minuto, siempre mixto. La app elige a quienes menos han jugado.",diceRoll:"Tirar dado",diceReroll:"Repetir",diceApply:"Jugar el minuto",diceClose:"Cerrar",dicePer:"contra",dicePerTeam:"por equipo",diceRolling:"Rodando…",diceEach:"Cada equipo",diceExtra:"Plaza extra sorteada",diceRelay:"Duelo de relevo: <b>30 s chica contra chica</b> y después <b>30 s chico contra chico</b>",diceRelayShort:"Relevo 1 contra 1",dicePh1:"Ahora: chica contra chica",dicePh2:"Cambio: chico contra chico",diceLast:"Último minuto",dice16:"Dado 1–6",dice26:"Dado 2–6",diceRule:"Dado en el último minuto",
 export:"Exportar para ADDITIO o Excel",exportHint:"Archivos CSV separados por punto y coma, listos para abrir en Excel o importar en ADDITIO.",exStandings:"Clasificación",exResults:"Resultados",exScorers:"Goleadores",exFair:"Fair play",exMinutes:"Minutos por alumno",download:"Descargar CSV",copyCsv:"Copiar",downloaded:"CSV descargado",csvCopied:"Tabla copiada",
-cloud:"Nube de la liga",cloudOff:"Sin conectar: los datos solo están en este dispositivo.",cloudOn:"Conectada: el alumnado ve la liga desde su Chromebook y sus inscripciones te llegan aquí.",cloudUrl:"URL del proyecto de Supabase",cloudKey:"Clave pública (anon public key)",cloudSave:"Guardar conexión",cloudSql:"Ver el SQL de instalación",cloudSteps:"1. Crea un proyecto gratis en supabase.com. 2. En SQL Editor, pega y ejecuta el SQL de abajo. 3. En Authentication → URL Configuration, pon la dirección de esta web como Site URL. 4. Copia aquí la URL y la anon key (Project Settings → API).",cloudLink:"Enlace para la clase",cloudLinkHint:"Publícalo en Classroom: al abrirlo, el Chromebook queda conectado y el código ya está puesto.",cloudSignIn:"Iniciar sesión en la nube",cloudSync:"Sincronizada",cloudErr:"No se pudo conectar con la nube.",cloudNoLeague:"Ese código de clase no existe.",magicSent:"Te hemos enviado un enlace de acceso al correo.",withMagic:"Recibir enlace por correo",cloudForget:"Desconectar la nube",newSubs:"Inscripciones nuevas",
+cloud:"Nube de la liga",cloudOff:"Sin conectar: los datos solo están en este dispositivo.",cloudOn:"Conectada: el alumnado ve la liga desde su Chromebook y sus inscripciones te llegan aquí.",cloudUrl:"URL del proyecto de Supabase",cloudKey:"Clave pública (anon public key)",cloudSave:"Guardar conexión",cloudSql:"Ver el SQL de instalación",cloudSteps:"1. Crea un proyecto gratis en supabase.com. 2. En SQL Editor, pega y ejecuta el SQL de abajo. 3. En Authentication → URL Configuration, pon la dirección de esta web como Site URL. 4. Copia aquí la URL y la anon key (Project Settings → API).",cloudLink:"Enlace para la clase",cloudLinkHint:"Publícalo en Classroom: al abrirlo, el Chromebook queda conectado y el código ya está puesto.",cloudSignIn:"Iniciar sesión en la nube",cloudSync:"Sincronizada",cloudErr:"No se pudo conectar con la nube.",notTeacher:"Esta cuenta no está autorizada como docente. Pide al administrador que la añada.",cloudNoLeague:"Ese código de clase no existe.",magicSent:"Te hemos enviado un enlace de acceso al correo.",withMagic:"Recibir enlace por correo",cloudForget:"Desconectar la nube",newSubs:"Inscripciones nuevas",
 removeCard:"Quitar",
 },
 en:{sport:"Sport",ptsShort:"pts",rulebook:"Rulebook",bestOf:"Best of (sets)",setPts:"Points per set",lastSetPts:"Deciding set points",periods:"Periods",periodMin:"Minutes per period",foulLimit:"Team fouls for bonus",
@@ -540,7 +540,7 @@ girl:"girl",girls:"girls",boy:"boy",boys:"boys",sexHint:"Mark each player as gir
 lineup:"On court",lineupOk:"Line-up OK",needOn:"{n} must be on court",needF:"{n} girl(s) missing",needM:"{n} boy(s) missing",autoRot:"Rotate (least minutes)",
 dice:"Dice",diceTitle:"Last-minute dice",diceSub:"The number rolled is how many play per team this minute, always mixed. The app picks those who have played least.",diceRoll:"Roll the dice",diceReroll:"Re-roll",diceApply:"Play the minute",diceClose:"Close",dicePer:"vs",dicePerTeam:"per team",diceRolling:"Rolling…",diceEach:"Each team",diceExtra:"Extra spot drawn",diceRelay:"Relay duel: <b>30 s girl vs girl</b>, then <b>30 s boy vs boy</b>",diceRelayShort:"1 v 1 relay",dicePh1:"Now: girl vs girl",dicePh2:"Switch: boy vs boy",diceLast:"Last minute",dice16:"Dice 1–6",dice26:"Dice 2–6",diceRule:"Last-minute dice",
 export:"Export for ADDITIO or Excel",exportHint:"Semicolon-separated CSV files, ready to open in Excel or import into ADDITIO.",exStandings:"Standings",exResults:"Results",exScorers:"Scorers",exFair:"Fair play",exMinutes:"Minutes per student",download:"Download CSV",copyCsv:"Copy",downloaded:"CSV downloaded",csvCopied:"Table copied",
-cloud:"League cloud",cloudOff:"Not connected: data only lives on this device.",cloudOn:"Connected: students see the league from their Chromebooks and their sign-ups reach you here.",cloudUrl:"Supabase project URL",cloudKey:"Public key (anon public key)",cloudSave:"Save connection",cloudSql:"Show install SQL",cloudSteps:"1. Create a free project at supabase.com. 2. In SQL Editor, paste and run the SQL below. 3. In Authentication → URL Configuration, set this site's address as Site URL. 4. Paste the URL and anon key here (Project Settings → API).",cloudLink:"Class link",cloudLinkHint:"Post it in Classroom: opening it connects the Chromebook with the code already filled in.",cloudSignIn:"Sign in to the cloud",cloudSync:"Synced",cloudErr:"Couldn't reach the cloud.",cloudNoLeague:"That class code doesn't exist.",magicSent:"We've emailed you a sign-in link.",withMagic:"Email me a sign-in link",cloudForget:"Disconnect the cloud",newSubs:"New sign-ups",
+cloud:"League cloud",cloudOff:"Not connected: data only lives on this device.",cloudOn:"Connected: students see the league from their Chromebooks and their sign-ups reach you here.",cloudUrl:"Supabase project URL",cloudKey:"Public key (anon public key)",cloudSave:"Save connection",cloudSql:"Show install SQL",cloudSteps:"1. Create a free project at supabase.com. 2. In SQL Editor, paste and run the SQL below. 3. In Authentication → URL Configuration, set this site's address as Site URL. 4. Paste the URL and anon key here (Project Settings → API).",cloudLink:"Class link",cloudLinkHint:"Post it in Classroom: opening it connects the Chromebook with the code already filled in.",cloudSignIn:"Sign in to the cloud",cloudSync:"Synced",cloudErr:"Couldn't reach the cloud.",notTeacher:"This account isn't authorised as a teacher. Ask the admin to add it.",cloudNoLeague:"That class code doesn't exist.",magicSent:"We've emailed you a sign-in link.",withMagic:"Email me a sign-in link",cloudForget:"Disconnect the cloud",newSubs:"New sign-ups",
 removeCard:"Remove",
 }};
 const TYPES=["tactical","technical","penalty","wildcard","coop"];
@@ -1386,8 +1386,16 @@ create table if not exists public.rl_submissions(
 alter table public.rl_leagues enable row level security;
 alter table public.rl_submissions enable row level security;
 drop policy if exists "rl owner all" on public.rl_leagues;
+-- Solo las cuentas de esta lista pueden entrar como docente (añádelas con: insert into public.rl_teachers(email) values ('nombre@colegioatalaya.es');)
+create table if not exists public.rl_teachers(email text primary key check (email = lower(email)));
+alter table public.rl_teachers enable row level security;
+create or replace function public.rl_is_teacher() returns boolean
+  language sql security definer set search_path = public stable
+  as $$ select exists (select 1 from public.rl_teachers where email = lower(coalesce(auth.jwt() ->> 'email',''))) $$;
+revoke all on function public.rl_is_teacher() from public;
+grant execute on function public.rl_is_teacher() to authenticated;
 create policy "rl owner all" on public.rl_leagues for all to authenticated
-  using (owner = auth.uid()) with check (owner = auth.uid());
+  using (owner = auth.uid() and public.rl_is_teacher()) with check (owner = auth.uid() and public.rl_is_teacher());
 drop policy if exists "rl owner reads subs" on public.rl_submissions;
 create policy "rl owner reads subs" on public.rl_submissions for select to authenticated
   using (exists (select 1 from public.rl_leagues l where l.code = rl_submissions.code and l.owner = auth.uid()));
@@ -1418,6 +1426,7 @@ async function cloudInit(){if(DEMO||!cloudCfg())return;const client=await loadSb
  try{const {data}=await client.auth.getSession();if(data&&data.session){await cloudTeacher(data.session.user);return}}catch(e){}
  if(S.auth.session&&S.auth.session.role==="student"&&S.auth.session.cloud){cloudMode="student";cloudStudentRefresh()}}
 async function cloudTeacher(user){if(!user||(cloudUser&&cloudUser.id===user.id)||DEMO)return;cloudUser=user;
+ try{const ok=await sb.rpc("rl_is_teacher");if(ok.error||ok.data!==true){cloudUser=null;try{await sb.auth.signOut()}catch(e){}try{if(/access_token|refresh_token|error_description/.test(location.hash))history.replaceState(null,"",location.pathname)}catch(e){}toast(t("notTeacher"));return}}catch(e){cloudUser=null;toast(t("cloudErr"));return}
  try{const {data,error}=await sb.from("rl_leagues").select("code,data").eq("owner",user.id).limit(1);if(error)throw error;
   if(data&&data.length){applyShared(data[0].data);S.auth.classCode=data[0].code}
   else{const {error:e2}=await sb.from("rl_leagues").insert({code:S.auth.classCode,owner:user.id,data:sharedData()});if(e2)throw e2}

@@ -25,8 +25,8 @@
     el.querySelector("form").addEventListener("submit", function () { set(S, "1"); }, true);
     var i = el.querySelector("input[type=email]"); if (i) setTimeout(function () { try { i.focus({ preventScroll: true }); } catch (e) {} }, 50);
   }
-  var t = setTimeout(show, 25000);
-  function sc() { var h = document.documentElement; if ((window.scrollY + innerHeight) / h.scrollHeight > 0.6) { window.removeEventListener("scroll", sc); clearTimeout(t); setTimeout(show, 1500); } }
+  var t = setTimeout(show, 8000);
+  function sc() { var h = document.documentElement; if ((window.scrollY + innerHeight) / h.scrollHeight > 0.35) { window.removeEventListener("scroll", sc); clearTimeout(t); setTimeout(show, 1500); } }
   window.addEventListener("scroll", sc, { passive: true });
   document.addEventListener("mouseout", function (e) { if (!e.relatedTarget && e.clientY < 8 && innerWidth > 800) show(); });
 })();

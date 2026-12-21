@@ -12,11 +12,10 @@ Datos: API pública de Hyperliquid (velas, funding, open interest). Gratis, sin 
 ## Puesta en marcha (5 minutos)
 
 1. En Telegram abre **@BotFather** → `/newbot` → copia el **token**.
-2. Escribe cualquier cosa a tu bot nuevo. Luego abre
-   `https://api.telegram.org/bot<TOKEN>/getUpdates` y copia el número de `"chat":{"id": ...}`.
+2. Escribe cualquier cosa a tu bot nuevo (así el bot detecta tu chat solo).
 3. En GitHub: repo → **Settings → Secrets and variables → Actions → New repository secret**:
    - `TELEGRAM_TOKEN` = el token
-   - `TELEGRAM_CHAT_ID` = el id del chat
+   - `TELEGRAM_CHAT_ID` (opcional) = id del chat, si quieres fijarlo o enviarlo a un grupo
 4. Pestaña **Actions → Trading bot (perps) → Run workflow** para probarlo al momento.
 
 ## Probar en local

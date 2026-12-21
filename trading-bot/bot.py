@@ -354,6 +354,18 @@ def tg(method: str, token: str, data: dict, files: dict | None = None) -> None:
         r.raise_for_status()
 
 
+def find_chat_id(token: str) -> str:
+    """Si no hay TELEGRAM_CHAT_ID, usa el último chat que escribió al bot."""
+    r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates", timeout=30)
+    r.raise_for_status()
+    for u in reversed(r.json().get("result", [])):
+        m = u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}
+        if m.get("chat", {}).get("id"):
+            return str(m["chat"]["id"])
+    sys.exit("No encuentro tu chat: escribe cualquier mensaje a tu bot en "
+             "Telegram y vuelve a lanzar el workflow.")
+
+
 def send_all(token: str, chat: str, summary: str, posts: list, news: str) -> None:
     tg("sendMessage", token, {"chat_id": chat, "text": summary, "parse_mode": "HTML"})
     for img, cap in posts:
@@ -397,7 +409,8 @@ def main() -> None:
         print(text)
         return
 
-    token, chat = os.environ["TELEGRAM_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
+    token = os.environ["TELEGRAM_TOKEN"]
+    chat = os.getenv("TELEGRAM_CHAT_ID") or find_chat_id(token)
     send_all(token, chat, summary, posts, news)
     print(f"Enviado: {len(posts)} gráficos")
 

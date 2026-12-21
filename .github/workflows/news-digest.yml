@@ -1,0 +1,23 @@
+name: Noticias cada 4h
+
+on:
+  schedule:
+    - cron: "0 3,11,15,23 * * *"   # 04, 12, 16 y 00 h España; 08 y 20 h ya van en el informe completo
+  workflow_dispatch: {}
+  pull_request:
+    paths: ["trading-bot/news.py", ".github/workflows/news-digest.yml"]
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python trading-bot/news.py ${{ github.event_name == 'pull_request' && '--dry-run --hours 8' || '' }}
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

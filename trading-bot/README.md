@@ -6,8 +6,13 @@ Cada día a las 08:00 y 20:00 (hora de España) envía a Telegram:
 - Un gráfico 4h por moneda con soportes (verde), resistencias (rojo), EMA 20/50/200 y RSI.
 - El sesgo (alcista / bajista / neutral), escenarios de ruptura y una idea con stop a 1 ATR.
 - Los titulares más relevantes de CoinDesk, Cointelegraph, The Block y Decrypt.
+- Contexto macro: S&P 500 (futuros ES) con niveles y sesgo diario, Nasdaq, VIX, DXY,
+  correlación BTC–S&P de 30 días y una lectura risk-on / risk-off para BTC.
 
-Datos: API pública de Hyperliquid (velas, funding, open interest). Gratis, sin claves.
+Además, `news.py` manda cada 4 horas (00, 04, 12 y 16 h) solo los titulares nuevos de
+esa ventana; de noche llega en silencio. Si no hay nada relevante, no envía nada.
+
+Datos: API pública de Hyperliquid (velas, funding, open interest) y Yahoo Finance (índices). Gratis, sin claves.
 
 ## Puesta en marcha (5 minutos)
 

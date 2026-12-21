@@ -12,14 +12,10 @@ Uso:
 from __future__ import annotations
 
 import argparse
-import html
 import os
-import re
 import sys
 import time
-import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
-from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import matplotlib
@@ -30,25 +26,13 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import requests  # noqa: E402
 
+from news import find_chat_id, get_news, news_message, tg  # noqa: E402
+
+OUT = Path(__file__).parent / "out"
+
 COINS = os.getenv("COINS", "BTC,ETH,SOL,HYPE").split(",")
 INTERVAL = os.getenv("INTERVAL", "4h")
 HL_URL = "https://api.hyperliquid.xyz/info"
-RSS_FEEDS = [
-    "https://www.coindesk.com/arc/outboundfeeds/rss/",
-    "https://cointelegraph.com/rss",
-    "https://www.theblock.co/rss.xml",
-    "https://decrypt.co/feed",
-]
-# Palabras que hacen un titular más relevante para el mercado.
-KEYWORDS = {
-    "bitcoin": 3, "btc": 3, "ether": 3, "eth": 2, "solana": 3, "sol ": 1,
-    "hyperliquid": 4, "hype": 2, "etf": 3, "fed": 3, "powell": 3, "rate": 2,
-    "cpi": 3, "inflation": 2, "sec": 2, "liquidat": 3, "hack": 3,
-    "exploit": 3, "tariff": 2, "regulat": 2, "stablecoin": 1, "blackrock": 2,
-    "whale": 1, "funding": 1, "open interest": 2, "treasury": 1,
-}
-OUT = Path(__file__).parent / "out"
-UA = {"User-Agent": "perps-analysis-bot/1.0"}
 
 
 # ---------------------------------------------------------------- datos
@@ -203,13 +187,13 @@ def fp(x: float) -> str:
     return f"{x:,.4f}"
 
 
-def scenarios(a: dict) -> list[str]:
+def scenarios(a: dict, tf: str = INTERVAL) -> list[str]:
     px, sup, res, atr_ = a["px"], a["sup"], a["res"], a["atr"]
     lines = []
     if res:
         r1 = res[0][0]
         tgt = res[1][0] if len(res) > 1 else r1 + 2 * atr_
-        lines.append(f"🟢 Cierre 4h por encima de {fp(r1)} → objetivo {fp(tgt)}")
+        lines.append(f"🟢 Cierre {tf} por encima de {fp(r1)} → objetivo {fp(tgt)}")
     if sup:
         s1 = sup[0][0]
         tgt = sup[1][0] if len(sup) > 1 else s1 - 2 * atr_
@@ -248,7 +232,7 @@ def caption(a: dict) -> str:
     return "\n".join(txt)
 
 
-def chart(df: pd.DataFrame, a: dict, path: Path) -> None:
+def chart(df: pd.DataFrame, a: dict, path: Path, tf: str = INTERVAL) -> None:
     d = df.tail(150).reset_index(drop=True)
     plt.style.use("dark_background")
     fig, (ax, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True,
@@ -271,7 +255,8 @@ def chart(df: pd.DataFrame, a: dict, path: Path) -> None:
         ax.axhline(p, color="#26a69a", linestyle="--", linewidth=0.9, alpha=0.8)
         ax.text(len(d) + 0.5, p, f"S {fp(p)}", color="#26a69a", va="center", fontsize=8)
     ax.axhline(a["px"], color="white", linewidth=0.6, alpha=0.5)
-    ax.set_title(f"{a['coin']}-PERP · {INTERVAL} · {fp(a['px'])} · sesgo {a['bias']}",
+    name = a.get("name", f"{a['coin']}-PERP")
+    ax.set_title(f"{name} · {tf} · {fp(a['px'])} · sesgo {a['bias']}",
                  loc="left", fontsize=12)
     ax.legend(loc="upper left", fontsize=8, framealpha=0.2)
     ax.set_xlim(-1, len(d) + 8)
@@ -286,48 +271,6 @@ def chart(df: pd.DataFrame, a: dict, path: Path) -> None:
     fig.tight_layout()
     fig.savefig(path, dpi=110, facecolor=fig.get_facecolor())
     plt.close(fig)
-
-
-# --------------------------------------------------------------- noticias
-def get_news(hours: int = 14, limit: int = 7) -> list[tuple[str, str, str]]:
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
-    items, seen = [], set()
-    for url in RSS_FEEDS:
-        try:
-            r = requests.get(url, headers=UA, timeout=15)
-            root = ET.fromstring(r.content)
-        except Exception:
-            continue
-        src = re.sub(r"^www\.", "", url.split("/")[2])
-        for it in root.iter("item"):
-            title = (it.findtext("title") or "").strip()
-            link = (it.findtext("link") or "").strip()
-            pub = it.findtext("pubDate")
-            try:
-                when = parsedate_to_datetime(pub) if pub else None
-            except Exception:
-                when = None
-            if when and when.tzinfo and when < cutoff:
-                continue
-            key = title.lower()[:60]
-            if not title or key in seen:
-                continue
-            seen.add(key)
-            t = f" {title.lower()} "
-            score = sum(w for k, w in KEYWORDS.items() if k in t)
-            items.append((score, title, link, src))
-    items.sort(key=lambda x: -x[0])
-    return [(t, l, s) for sc, t, l, s in items[:limit] if sc > 0]
-
-
-def news_message(news: list) -> str:
-    if not news:
-        return "📰 Sin titulares relevantes en las últimas horas."
-    lines = ["📰 <b>Noticias clave</b>"]
-    for t, l, s in news:
-        lines.append(f"• <a href=\"{html.escape(l, quote=True)}\">{html.escape(t)}</a> "
-                     f"<i>({html.escape(s)})</i>")
-    return "\n".join(lines)
 
 
 def summary_message(results: list[dict]) -> str:
@@ -346,26 +289,6 @@ def summary_message(results: list[dict]) -> str:
 
 
 # --------------------------------------------------------------- telegram
-def tg(method: str, token: str, data: dict, files: dict | None = None) -> None:
-    r = requests.post(f"https://api.telegram.org/bot{token}/{method}",
-                      data=data, files=files, timeout=30)
-    if not r.ok:
-        print(f"Telegram {method} error: {r.status_code} {r.text[:200]}", file=sys.stderr)
-        r.raise_for_status()
-
-
-def find_chat_id(token: str) -> str:
-    """Si no hay TELEGRAM_CHAT_ID, usa el último chat que escribió al bot."""
-    r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates", timeout=30)
-    r.raise_for_status()
-    for u in reversed(r.json().get("result", [])):
-        m = u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}
-        if m.get("chat", {}).get("id"):
-            return str(m["chat"]["id"])
-    sys.exit("No encuentro tu chat: escribe cualquier mensaje a tu bot en "
-             "Telegram y vuelve a lanzar el workflow.")
-
-
 def send_all(token: str, chat: str, summary: str, posts: list, news: str) -> None:
     tg("sendMessage", token, {"chat_id": chat, "text": summary, "parse_mode": "HTML"})
     for img, cap in posts:
@@ -374,6 +297,81 @@ def send_all(token: str, chat: str, summary: str, posts: list, news: str) -> Non
                                     "parse_mode": "HTML"}, {"photo": f})
     tg("sendMessage", token, {"chat_id": chat, "text": news, "parse_mode": "HTML",
                               "disable_web_page_preview": "true"})
+
+
+# ------------------------------------------------------------------ macro
+YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{}"
+MACRO = {"ES=F": "S&P 500 (fut.)", "NQ=F": "Nasdaq 100 (fut.)",
+         "^VIX": "VIX", "DX-Y.NYB": "DXY (dólar)"}
+
+
+def yahoo(symbol: str, interval: str = "1d", rng: str = "2y") -> pd.DataFrame:
+    r = requests.get(YAHOO.format(symbol), params={"interval": interval, "range": rng},
+                     headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+    r.raise_for_status()
+    res = r.json()["chart"]["result"][0]
+    q = res["indicators"]["quote"][0]
+    df = pd.DataFrame({"time": pd.to_datetime(res["timestamp"], unit="s", utc=True),
+                       "open": q["open"], "high": q["high"], "low": q["low"],
+                       "close": q["close"], "volume": q.get("volume")})
+    return df.dropna(subset=["open", "high", "low", "close"]).reset_index(drop=True)
+
+
+def macro_report(demo: bool = False) -> tuple[Path, str] | None:
+    """S&P 500 con niveles y sesgo diario + Nasdaq, VIX, DXY y correlación con BTC."""
+    try:
+        if demo:
+            es = demo_candles("ES", 300)
+            es[["open", "high", "low", "close"]] *= 6000 / es["close"].iloc[-1]
+            others = {k: demo_candles(k, 60) for k in ("NQ=F", "^VIX", "DX-Y.NYB")}
+            btc = demo_candles("BTC", 60)
+        else:
+            es = yahoo("ES=F")
+            others = {k: yahoo(k, rng="3mo") for k in ("NQ=F", "^VIX", "DX-Y.NYB")}
+            btc = get_candles("BTC", "1d", 90)
+    except Exception as e:
+        print(f"macro: error {e}", file=sys.stderr)
+        return None
+    prev = float(es["close"].iloc[-2])
+    a = analyze("SPX", es, {"prevDayPx": prev})
+    a["name"] = "S&P 500 (futuros ES)"
+    img = OUT / "SPX.png"
+    chart(es, a, img, tf="1d")
+
+    def chg(df: pd.DataFrame) -> float:
+        return (df["close"].iloc[-1] / df["close"].iloc[-2] - 1) * 100
+
+    vix = float(others["^VIX"]["close"].iloc[-1])
+    vix_txt = "calma" if vix < 15 else "normal" if vix < 20 else "tensión" if vix < 30 else "pánico"
+    dxy_chg = chg(others["DX-Y.NYB"])
+    # Correlación 30 días de rendimientos diarios BTC vs S&P (por fecha).
+    b = btc.groupby(btc["time"].dt.date)["close"].last().pct_change()
+    e_ = es.groupby(es["time"].dt.date)["close"].last().pct_change()
+    j = pd.concat([b, e_], axis=1, join="inner").dropna().tail(30)
+    corr = float(j.iloc[:, 0].corr(j.iloc[:, 1])) if len(j) > 10 else float("nan")
+    corr_txt = ("sin datos suficientes" if np.isnan(corr) else "alta: BTC sigue a la bolsa" if corr > 0.5 else
+                "media" if corr > 0.2 else "baja: BTC va por libre")
+
+    risk = a["score"] + (1 if vix < 18 else -1 if vix > 22 else 0) + (-1 if dxy_chg > 0.3 else 1 if dxy_chg < -0.3 else 0)
+    lectura = ("🟢 Risk-on: viento a favor para BTC" if risk >= 2 else
+               "🔴 Risk-off: viento en contra para BTC" if risk <= -2 else
+               "⚪ Macro neutral: manda el propio flujo de crypto")
+    e = {"ALCISTA": "🟢", "BAJISTA": "🔴", "NEUTRAL": "⚪"}[a["bias"]]
+    sup = " / ".join(fp(p) for p, _ in a["sup"]) or "—"
+    res = " / ".join(fp(p) for p, _ in a["res"]) or "—"
+    cap = "\n".join([
+        f"<b>🏛 S&amp;P 500 (futuros ES)</b>  {fp(a['px'])}  ({a['chg24']:+.2f}%)",
+        f"Sesgo diario: {e} <b>{a['bias']}</b> (score {a['score']:+d}) · RSI {a['rsi']:.0f}",
+        f"Resistencias: {res}",
+        f"Soportes: {sup}",
+        f"Nasdaq {chg(others['NQ=F']):+.2f}% · VIX {vix:.1f} ({vix_txt}) · DXY {dxy_chg:+.2f}%",
+        f"Correlación BTC–S&amp;P 30d: {corr:+.2f} ({corr_txt})",
+        "",
+        *scenarios(a, tf="diario"),
+        "",
+        f"<b>Lectura para BTC:</b> {lectura}",
+    ])
+    return img, cap
 
 
 # ------------------------------------------------------------------- main
@@ -400,6 +398,13 @@ def main() -> None:
         results.append(a)
         posts.append((img, caption(a)))
 
+    try:
+        macro = macro_report(args.demo)
+    except Exception as e:  # la macro nunca bloquea el informe crypto
+        print(f"macro: error {e}", file=sys.stderr)
+        macro = None
+    if macro:
+        posts.insert(0, macro)
     news = news_message([] if args.demo else get_news())
     summary = summary_message(results)
 

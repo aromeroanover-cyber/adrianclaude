@@ -14,6 +14,20 @@ esa ventana; de noche llega en silencio. Si no hay nada relevante, no envía nad
 
 Datos: API pública de Hyperliquid (velas, funding, open interest) y Yahoo Finance (índices). Gratis, sin claves.
 
+## Tus posiciones y alertas
+
+Edita `positions.json` con tus posiciones (entrada, tamaño, colateral, apalancamiento,
+liquidación). Con eso:
+
+- Cada informe añade bajo el gráfico de esa moneda tu PnL aproximado, la distancia a
+  liquidación, el nivel que invalidaría el hold y sugerencias de stop o de apalancamiento.
+- El workflow **Alertas de posiciones** revisa cada 4h, al cierre de vela, y solo te escribe si
+  hay una señal muy bajista: cierre bajo un soporte clave, cruce bajista EMA20/50 con RSI débil,
+  pérdida de EMA200, funding > 50% APR, S&P 500 cayendo más del 2% o precio a menos del 10% de
+  tu liquidación.
+
+El precio de referencia es el mark de Hyperliquid: puede diferir un poco del de Jupiter.
+
 ## Puesta en marcha (5 minutos)
 
 1. En Telegram abre **@BotFather** → `/newbot` → copia el **token**.

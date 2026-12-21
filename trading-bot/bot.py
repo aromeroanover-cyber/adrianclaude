@@ -292,9 +292,15 @@ def summary_message(results: list[dict]) -> str:
 def send_all(token: str, chat: str, summary: str, posts: list, news: str) -> None:
     tg("sendMessage", token, {"chat_id": chat, "text": summary, "parse_mode": "HTML"})
     for img, cap in posts:
+        rest = ""
+        if len(cap) > 1024:  # límite de Telegram: el resto va en un mensaje aparte
+            cut = cap.rfind("\n\n", 0, 1024)
+            cap, rest = cap[:cut], cap[cut + 2:]
         with open(img, "rb") as f:
-            tg("sendPhoto", token, {"chat_id": chat, "caption": cap[:1024],
+            tg("sendPhoto", token, {"chat_id": chat, "caption": cap,
                                     "parse_mode": "HTML"}, {"photo": f})
+        if rest:
+            tg("sendMessage", token, {"chat_id": chat, "text": rest, "parse_mode": "HTML"})
     tg("sendMessage", token, {"chat_id": chat, "text": news, "parse_mode": "HTML",
                               "disable_web_page_preview": "true"})
 
@@ -374,13 +380,129 @@ def macro_report(demo: bool = False) -> tuple[Path, str] | None:
     return img, cap
 
 
+# -------------------------------------------------------------- posiciones
+POS_FILE = Path(__file__).parent / "positions.json"
+
+
+def load_positions() -> dict:
+    if not POS_FILE.exists():
+        return {}
+    import json
+    data = json.loads(POS_FILE.read_text(encoding="utf-8"))
+    return {p["coin"]: p for p in data.get("positions", [])}
+
+
+def position_text(a: dict, p: dict) -> str:
+    """Estado de una posición long y sugerencias (contexto, no órdenes)."""
+    px, entry, size, liq = a["px"], p["entry"], p["size"], p["liq"]
+    sign = 1 if p.get("side", "long") == "long" else -1
+    pnl = (px - entry) * size * sign
+    pnl_pct = pnl / p["collateral"] * 100
+    dist_liq = (px - liq) / px * 100 * sign
+    notional = px * size
+    lines = [f"💼 <b>Tu {p['side']} {p['leverage']}x</b> ({p.get('venue', '')}): "
+             f"PnL ≈ {pnl:+,.2f}$ ({pnl_pct:+.0f}% s/colateral)",
+             f"Liquidación {fp(liq)} → a {dist_liq:.1f}% del precio"]
+    if a["sup"]:
+        s1 = a["sup"][0][0]
+        stop = s1 - a["atr"]
+        lines.append(f"Nivel que invalida el hold: cierre 4h bajo {fp(s1)}")
+        if stop > liq:
+            risk = (px - stop) * size
+            lines.append(f"Stop técnico posible: {fp(stop)} (arriesgas ≈ {risk:,.0f}$ "
+                         f"de lo actual, pero proteges el resto)")
+    if p["leverage"] > 5:
+        extra = notional / 3 - p["collateral"]
+        lines.append(f"⚠️ {p['leverage']}x es alto para holdear: con ≈ {extra:,.0f}$ "
+                     f"más de colateral bajarías a 3x y alejarías la liquidación.")
+    lines.append("<i>Sugerencias como contexto; la decisión es tuya.</i>")
+    return "\n".join(lines)
+
+
+def bearish_signals(coin: str, df: pd.DataFrame, ctx: dict, p: dict | None,
+                    spx_chg: float | None) -> list[str]:
+    """Señales muy bajistas en la última vela 4h CERRADA."""
+    d = df.iloc[:-1].copy()  # la última vela de la API aún está abierta
+    c = d["close"]
+    d["ema20"], d["ema50"], d["ema200"] = ema(c, 20), ema(c, 50), ema(c, 200)
+    d["rsi"] = rsi(c)
+    last, prev = d.iloc[-1], d.iloc[-2]
+    sig = []
+    sup, _ = levels(d.iloc[:-1])  # niveles previos a la vela que acaba de cerrar
+    below = [x for x in sup if x[0] < prev["close"]]
+    if below and last["close"] < below[0][0] <= prev["close"]:
+        sig.append(f"Cierre 4h bajo el soporte {fp(below[0][0])} ({below[0][1]} toques)")
+    if prev["ema20"] >= prev["ema50"] and last["ema20"] < last["ema50"] and last["rsi"] < 45:
+        sig.append(f"Cruce bajista EMA20/50 con RSI débil ({last['rsi']:.0f})")
+    if prev["close"] >= prev["ema200"] and last["close"] < last["ema200"]:
+        sig.append(f"Pierde la EMA200 4h ({fp(last['ema200'])})")
+    apr = float(ctx.get("funding", 0)) * 24 * 365 * 100
+    if apr > 50:
+        sig.append(f"Funding extremo +{apr:.0f}% APR: longs saturados, riesgo de barrida")
+    if spx_chg is not None and spx_chg < -2:
+        sig.append(f"S&amp;P 500 cae {spx_chg:.1f}% hoy: risk-off fuerte")
+    if p:
+        dist = (last["close"] - p["liq"]) / last["close"] * 100
+        if dist < 10:
+            sig.insert(0, f"🚨 Precio a solo {dist:.1f}% de tu liquidación ({fp(p['liq'])})")
+    return sig
+
+
+def alerts_main(demo: bool, dry: bool) -> None:
+    positions = load_positions()
+    if not positions:
+        print("Sin posiciones en positions.json")
+        return
+    ctxs = {} if demo else get_contexts()
+    spx_chg = None
+    if not demo:
+        try:
+            es = yahoo("ES=F", rng="5d")
+            spx_chg = (es["close"].iloc[-1] / es["close"].iloc[-2] - 1) * 100
+        except Exception as e:
+            print(f"S&P: error {e}", file=sys.stderr)
+    blocks = []
+    for coin, p in positions.items():
+        try:
+            df = demo_candles(coin) if demo else get_candles(coin, "4h", 300)
+            if demo:  # fuerza un caso cercano a liquidación para probar
+                p = {**p, "liq": float(df["close"].iloc[-2]) * 0.95}
+            ctx = demo_context(df) if demo else ctxs.get(coin, {})
+            sig = bearish_signals(coin, df, ctx, p, spx_chg)
+        except Exception as e:
+            print(f"{coin}: error {e}", file=sys.stderr)
+            continue
+        if sig:
+            a = analyze(coin, df, ctx)
+            blocks.append(f"<b>{coin}</b> {fp(a['px'])}\n" + "\n".join(f"• {x}" for x in sig)
+                          + "\n" + position_text(a, p))
+    if not blocks:
+        print("Sin señales muy bajistas: no se envía nada.")
+        return
+    text = ("🚨 <b>ALERTA BAJISTA en tus posiciones</b>\n\n" + "\n\n".join(blocks)
+            + "\n\n<i>Señal técnica, no certeza. Si tu idea es holdear, revisa al menos "
+              "stop y apalancamiento.</i>")
+    if demo or dry:
+        print(text)
+        return
+    token = os.environ["TELEGRAM_TOKEN"]
+    chat = os.getenv("TELEGRAM_CHAT_ID") or find_chat_id(token)
+    tg("sendMessage", token, {"chat_id": chat, "text": text, "parse_mode": "HTML"})
+    print(f"Alerta enviada: {len(blocks)} posiciones")
+
+
 # ------------------------------------------------------------------- main
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--alerts", action="store_true", help="solo alertas de posiciones")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
+    if args.alerts:
+        alerts_main(args.demo, args.dry_run)
+        return
+    positions = load_positions()
 
     ctxs = {} if args.demo else get_contexts()
     results, posts = [], []
@@ -396,7 +518,10 @@ def main() -> None:
         img = OUT / f"{coin}.png"
         chart(df, a, img)
         results.append(a)
-        posts.append((img, caption(a)))
+        cap = caption(a)
+        if coin in positions:
+            cap += "\n\n" + position_text(a, positions[coin])
+        posts.append((img, cap))
 
     try:
         macro = macro_report(args.demo)

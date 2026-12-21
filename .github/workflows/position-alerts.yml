@@ -1,0 +1,25 @@
+name: Alertas de posiciones (4h)
+
+on:
+  schedule:
+    - cron: "5 0,4,8,12,16,20 * * *"   # justo tras el cierre de cada vela 4h
+  workflow_dispatch: {}
+  pull_request:
+    paths: ["trading-bot/**", ".github/workflows/position-alerts.yml"]
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: trading-bot/requirements.txt
+      - run: pip install -r trading-bot/requirements.txt
+      - run: python trading-bot/bot.py --alerts ${{ github.event_name == 'pull_request' && '--dry-run' || '' }}
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

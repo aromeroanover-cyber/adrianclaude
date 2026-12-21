@@ -1,0 +1,9 @@
+{
+  "_nota": "Tus posiciones abiertas. Edita este archivo cuando abras, cierres o cambies una. Precios en USD.",
+  "positions": [
+    {"coin": "BTC", "side": "long", "venue": "Jupiter", "entry": 42089.74, "size": 0.02498991,
+     "collateral": 163.12, "leverage": 6.44, "liq": 35743.29},
+    {"coin": "HYPE", "side": "long", "venue": "Jupiter", "entry": 62.93, "size": 13,
+     "collateral": 211.00, "leverage": 3.88, "liq": 48.037}
+  ]
+}

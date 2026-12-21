@@ -1,0 +1,39 @@
+# Bot de análisis de perps (BTC · ETH · SOL · HYPE)
+
+Cada día a las 08:00 y 20:00 (hora de España) envía a Telegram:
+
+- Un resumen con precio, variación 24h y funding de cada moneda.
+- Un gráfico 4h por moneda con soportes (verde), resistencias (rojo), EMA 20/50/200 y RSI.
+- El sesgo (alcista / bajista / neutral), escenarios de ruptura y una idea con stop a 1 ATR.
+- Los titulares más relevantes de CoinDesk, Cointelegraph, The Block y Decrypt.
+
+Datos: API pública de Hyperliquid (velas, funding, open interest). Gratis, sin claves.
+
+## Puesta en marcha (5 minutos)
+
+1. En Telegram abre **@BotFather** → `/newbot` → copia el **token**.
+2. Escribe cualquier cosa a tu bot nuevo. Luego abre
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` y copia el número de `"chat":{"id": ...}`.
+3. En GitHub: repo → **Settings → Secrets and variables → Actions → New repository secret**:
+   - `TELEGRAM_TOKEN` = el token
+   - `TELEGRAM_CHAT_ID` = el id del chat
+4. Pestaña **Actions → Trading bot (perps) → Run workflow** para probarlo al momento.
+
+## Probar en local
+
+```bash
+pip install -r requirements.txt
+python bot.py --demo      # datos de prueba, sin red
+python bot.py --dry-run   # datos reales, guarda en out/ sin enviar
+```
+
+Cambiar monedas: variable `COINS` en `.github/workflows/trading-bot.yml`.
+
+## Cómo leer el sesgo
+
+Score de -6 a +6: precio vs EMA50 y EMA200, cruce EMA20/50, pendiente de EMA20,
+RSI extremo y funding extremo (funding muy positivo = longs saturados).
+≥ +2 alcista, ≤ -2 bajista, resto neutral.
+
+> Es análisis técnico automático, no una predicción ni consejo financiero.
+> Reglas: apalancamiento ≤ 3x, riesgo ≤ 1% por operación, stop al abrir, margen aislado.
